@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claude 翻訳アプリ</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌐 Claude 翻訳アプリ</h1>
+            <p class="subtitle">Claude APIを使用した高精度翻訳</p>
+        </header>
+
+        <main>
+            <div class="translation-panel">
+                <!-- 翻訳元セクション -->
+                <div class="input-section">
+                    <div class="language-selector">
+                        <label for="sourceLang">翻訳元:</label>
+                        <select id="sourceLang">
+                            <option value="日本語">日本語</option>
+                            <option value="英語" selected>英語</option>
+                            <option value="中国語">中国語</option>
+                            <option value="韓国語">韓国語</option>
+                            <option value="スペイン語">スペイン語</option>
+                            <option value="フランス語">フランス語</option>
+                            <option value="ドイツ語">ドイツ語</option>
+                            <option value="イタリア語">イタリア語</option>
+                            <option value="ポルトガル語">ポルトガル語</option>
+                            <option value="ロシア語">ロシア語</option>
+                        </select>
+                    </div>
+                    <textarea 
+                        id="sourceText" 
+                        placeholder="翻訳したいテキストを入力してください..."
+                        rows="10"
+                    ></textarea>
+                    <div class="char-count">
+                        <span id="charCount">0</span> 文字
+                    </div>
+                </div>
+
+                <!-- 中央の矢印とボタン -->
+                <div class="middle-section">
+                    <button id="swapBtn" class="swap-btn" title="言語を入れ替え">
+                        ⇄
+                    </button>
+                    <button id="translateBtn" class="translate-btn">
+                        <span class="btn-text">翻訳する</span>
+                        <span class="btn-loading" style="display: none;">
+                            <span class="spinner"></span>
+                            翻訳中...
+                        </span>
+                    </button>
+                </div>
+
+                <!-- 翻訳先セクション -->
+                <div class="output-section">
+                    <div class="language-selector">
+                        <label for="targetLang">翻訳先:</label>
+                        <select id="targetLang">
+                            <option value="日本語" selected>日本語</option>
+                            <option value="英語">英語</option>
+                            <option value="中国語">中国語</option>
+                            <option value="韓国語">韓国語</option>
+                            <option value="スペイン語">スペイン語</option>
+                            <option value="フランス語">フランス語</option>
+                            <option value="ドイツ語">ドイツ語</option>
+                            <option value="イタリア語">イタリア語</option>
+                            <option value="ポルトガル語">ポルトガル語</option>
+                            <option value="ロシア語">ロシア語</option>
+                        </select>
+                    </div>
+                    <div id="translatedText" class="result-area">
+                        翻訳結果がここに表示されます
+                    </div>
+                    <button id="copyBtn" class="copy-btn" style="display: none;">
+                        📋 コピー
+                    </button>
+                </div>
+            </div>
+
+            <!-- エラーメッセージ -->
+            <div id="errorMessage" class="error-message" style="display: none;"></div>
+
+            <!-- サンプルテキスト -->
+            <div class="examples">
+                <h3>サンプルテキスト:</h3>
+                <div class="example-buttons">
+                    <button class="example-btn" data-text="Hello! How are you today?" data-source="英語" data-target="日本語">
+                        英語 → 日本語
+                    </button>
+                    <button class="example-btn" data-text="今日はとても良い天気ですね。" data-source="日本語" data-target="英語">
+                        日本語 → 英語
+                    </button>
+                    <button class="example-btn" data-text="Artificial intelligence is transforming the world." data-source="英語" data-target="スペイン語">
+                        英語 → スペイン語
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>Powered by Claude API | <a href="https://www.anthropic.com/" target="_blank">Anthropic</a></p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

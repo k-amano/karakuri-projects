@@ -1,0 +1,24 @@
+# 依存関係
+node_modules/
+
+# 環境変数
+.env
+
+# ログ
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# エディタ
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ビルド
+dist/
+build/
