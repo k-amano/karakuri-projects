@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>翻訳アプリ</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 800px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+
+        .text-area-container {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 150px;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            resize: vertical;
+            transition: border-color 0.3s;
+            font-family: inherit;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .button-container {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        button {
+            flex: 1;
+            padding: 14px 24px;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: white;
+        }
+
+        .btn-ja-to-en {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .btn-ja-to-en:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-en-to-ja {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .btn-en-to-ja:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(245, 87, 108, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .error-message {
+            margin-top: 15px;
+            padding: 12px;
+            background: #fee;
+            border: 1px solid #fcc;
+            border-radius: 8px;
+            color: #c33;
+            display: none;
+            font-size: 14px;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+            margin-left: 8px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>翻訳アプリ</h1>
+
+        <div class="text-area-container">
+            <label for="japanese-text">日本語</label>
+            <textarea id="japanese-text" placeholder="日本語のテキストを入力してください..."></textarea>
+        </div>
+
+        <div class="text-area-container">
+            <label for="english-text">英語</label>
+            <textarea id="english-text" placeholder="英語のテキストを入力してください..."></textarea>
+        </div>
+
+        <div class="button-container">
+            <button class="btn-ja-to-en" id="translate-to-en">英語に翻訳</button>
+            <button class="btn-en-to-ja" id="translate-to-ja">日本語に翻訳</button>
+        </div>
+
+        <div class="error-message" id="error-message"></div>
+    </div>
+
+    <script>
+        const japaneseTextarea = document.getElementById('japanese-text');
+        const englishTextarea = document.getElementById('english-text');
+        const translateToEnBtn = document.getElementById('translate-to-en');
+        const translateToJaBtn = document.getElementById('translate-to-ja');
+        const errorMessage = document.getElementById('error-message');
+
+        async function translate(text, langPair, targetTextarea, button) {
+            if (!text.trim()) {
+                showError('翻訳するテキストを入力してください。');
+                return;
+            }
+
+            hideError();
+            const originalText = button.textContent;
+            button.disabled = true;
+            button.innerHTML = originalText + '<span class="loading"></span>';
+
+            try {
+                const encodedText = encodeURIComponent(text);
+                const url = `https://api.mymemory.translated.net/get?q=${encodedText}&langpair=${langPair}`;
+
+                const response = await fetch(url);
+
+                if (!response.ok) {
+                    throw new Error('APIリクエストに失敗しました。');
+                }
+
+                const data = await response.json();
+
+                if (data.responseData && data.responseData.translatedText) {
+                    targetTextarea.value = data.responseData.translatedText;
+                } else {
+                    throw new Error('翻訳結果を取得できませんでした。');
+                }
+            } catch (error) {
+                console.error('Translation error:', error);
+                showError('翻訳中にエラーが発生しました: ' + error.message);
+            } finally {
+                button.disabled = false;
+                button.textContent = originalText;
+            }
+        }
+
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.style.display = 'block';
+        }
+
+        function hideError() {
+            errorMessage.style.display = 'none';
+        }
+
+        translateToEnBtn.addEventListener('click', () => {
+            translate(japaneseTextarea.value, 'ja|en', englishTextarea, translateToEnBtn);
+        });
+
+        translateToJaBtn.addEventListener('click', () => {
+            translate(englishTextarea.value, 'en|ja', japaneseTextarea, translateToJaBtn);
+        });
+
+        // Enterキーで翻訳を実行（Shift+Enterは改行）
+        japaneseTextarea.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                translateToEnBtn.click();
+            }
+        });
+
+        englishTextarea.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                translateToJaBtn.click();
+            }
+        });
+
+        // エラーメッセージをクリックで非表示
+        errorMessage.addEventListener('click', hideError);
+    </script>
+</body>
+</html>
